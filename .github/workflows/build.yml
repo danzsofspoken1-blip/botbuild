@@ -126,7 +126,6 @@ jobs:
 
       # ==========================================================
       # 🔍 TAHAP ANALYZE — STEP 1: Jalankan & cetak hasil
-      # (Dipisah dari exit 1 biar log tidak ter-truncate)
       # ==========================================================
       - name: Analyze Project Code
         working-directory: ${{ env.PROJECT_DIR }}
@@ -153,7 +152,6 @@ jobs:
 
       # ==========================================================
       # 🔍 TAHAP ANALYZE — STEP 2: Stop workflow jika only_analyze
-      # (Dipisah biar log step di atas sudah ter-commit ke GitHub)
       # ==========================================================
       - name: Stop if Analyze Only
         if: ${{ github.event.inputs.only_analyze == 'true' }}
@@ -166,6 +164,12 @@ jobs:
       # =========================
       - name: Flutter Doctor
         run: flutter doctor
+
+      # ==========================================================
+      # 🔥 FIX: ACCEPT ANDROID LICENSES (TAMBAHIN INI!)
+      # ==========================================================
+      - name: Accept Android Licenses
+        run: yes | flutter doctor --android-licenses
 
       # ==========================================================
       # 📦 TAHAP DOWNLOAD DEPENDENSI (PUB GET)
@@ -234,8 +238,6 @@ jobs:
             echo "❌ BUILD GAGAL! Berikut ringkasan error-nya:"
             echo ""
             echo "[RESULT_BUILD_ERROR]"
-            # Ambil bagian paling relevan: baris yang mengandung kata kunci error,
-            # kalau tidak ketemu, tampilkan 80 baris terakhir log build.
             if grep -Ei "error|exception|failure|failed" build_report.txt > /dev/null 2>&1; then
               grep -Ei -B2 -A5 "error|exception|failure|failed" build_report.txt
             else
